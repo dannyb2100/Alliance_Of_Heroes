@@ -1,4 +1,4 @@
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local ModPathIcons = ModPath..'Graphics/Icons/'
 local ModPathPowers = ModPath..'/Modules/Powers/'
 

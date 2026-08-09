@@ -3,20 +3,20 @@
 -- Franck83 [2017-2018] ------
 ------------------------------
 
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local CF = import(ModPath..'Modules/Calculate_Formula.lua')
 local FX = import(ModPath..'Modules/Effects.lua')
 local BCbp = import(ModPath..'Modules/ClassDefinitions.lua').BaseClassBlueprint
 local PC = import(ModPath..'Modules/ClassDefinitions.lua').PrestigeClass
-local util = import(ModPath..'Hook/lua/utilities.lua')
 local AoHBuff = import(ModPath..'Modules/AoHBuff.lua')
 local Training = import(ModPath..'Modules/Training.lua')
-local Proj = import(ModPath..'Modules/ProjectilesId.lua')
+local AoHDamage = import(ModPath..'Modules/Damage.lua')
 local ArmorModifiers =  import(ModPath..'Modules/ArmorModifiers.lua')
 local WeaponModifiers =  import(ModPath..'Modules/WeaponModifiers.lua')
 local LandTech = import(ModPath..'Modules/LandTechSim.lua').Modifiers
 local Powers = import(ModPath..'Modules/Powers.lua').Powers
+local Buff = import('/lua/sim/Buff.lua')
 local FxId = 0
 local Event = {}
 local Imperial_Troops = import(ModPath..'Modules/Imperial_Troops.lua').Troops
@@ -26,7 +26,7 @@ local ColdBeamBCMod = import(ModPath..'Modules/Powers/ColdBeam.lua').BCMod
 local ColdBeamPCMod = import(ModPath..'Modules/Powers/ColdBeam.lua').PCMod
 
 local OldUnit = Unit
-Unit = Class(OldUnit) {
+Unit = ClassUnit(OldUnit) {
 	OldOnCreate = Unit.OnCreate,
 	OnCreate = function(Unit)
 		Unit.OldOnCreate(Unit)
@@ -431,7 +431,7 @@ Unit = Class(OldUnit) {
 	end,
 
 	OldOnDamage = Unit.OnDamage,
-	OnDamage = function(Unit, instigator, amount, vector, ProjectileId)
+	OnDamage = function(Unit, instigator, amount, vector, damageType)
 		if instigator then 
 			instigator.HasFired = true 
 		end
@@ -447,34 +447,33 @@ Unit = Class(OldUnit) {
 				end
 			end
 		end
-		AmountMod = amount
-		if Unit:GetShieldType() == 'Personal' and Unit:ShieldIsOn() then
+		local amountMod = amount
+		local projectile = AoHDamage.GetCurrentContext()
+		if projectile and Unit:GetShieldType() == 'Personal' and Unit:ShieldIsOn() then
 			local ShieldAbs = 1
-			local Projectile = Proj.Projectiles['ProjId'..ProjectileId]
-			AmountMod = AmountMod * (Projectile.ShieldDamageMod or 1)
+			amountMod = amountMod * (projectile.ShieldDamageMod or 1)
 			local WeaponCategoryList = {'Direct Fire', 'Direct Fire Naval', 'Direct Fire Experimental',  'Artillery', 'Bomb', 'Missile'}
 			if DM.GetProperty(id, 'Upgrade_Armor_Shield Absorb') then
 				ShieldAbs =  1 + DM.GetProperty(id, 'Upgrade_Armor_Shield Absorb', 0) / 100
 			end
-			if table.find(WeaponCategoryList, Projectile.WeaponCategory) then
-				local ModWc = string.gsub(Projectile.WeaponCategory, 'Direct Fire', 'DF')
+			if table.find(WeaponCategoryList, projectile.WeaponCategory) then
+				local ModWc = string.gsub(projectile.WeaponCategory, 'Direct Fire', 'DF')
 				ShieldAbs =  1 + (DM.GetProperty(id, 'Upgrade_Armor_Shield Absorb '..ModWc, 0)) / 100
 			end
-			AmountMod = AmountMod / ShieldAbs
+			amountMod = amountMod / ShieldAbs
 		end
-		Unit.OldOnDamage(Unit, instigator, AmountMod, vector, ProjectileId)
+		Unit.OldOnDamage(Unit, instigator, amountMod, vector, damageType)
     end,
 
 	OldDoTakeDamage = Unit.DoTakeDamage,
-	DoTakeDamage = function(Unit, instigator, amount, vector, ProjectileId)
+	DoTakeDamage = function(Unit, instigator, amount, vector, damageType)
 		local excludelist = {'Force', 'Nuke', 'Deathnuke', 'Reclaimed'}
 		local amountmod = amount
 		Unit.HasTakenDamage = true
-		-- Most of damage data are passed thru ProjectileId for specific features (weaponbuffs, resists, bonuses...) but some very specific ones are not supported.
-		if table.find(excludelist, ProjectileId) then
-			Unit.OldDoTakeDamage(Unit, instigator, amountmod, vector, ProjectileId or 'Normal') 
+		local Projectile = AoHDamage.GetCurrentContext()
+		if not Projectile or table.find(excludelist, damageType) then
+			Unit.OldDoTakeDamage(Unit, instigator, amountmod, vector, damageType or 'Normal')
 		else
-			local Projectile = Proj.Projectiles['ProjId'..ProjectileId]
 			-- LOG(repr(Projectile))
 			if Unit then
 				local id = Unit:GetEntityId()
@@ -496,10 +495,11 @@ Unit = Class(OldUnit) {
 					-- We need to record instigator data to stack all attack rating (since there is no collision detection for beam weapons)
 					local idi = instigator:GetEntityId()
 					local CurrentInstigatorsAttackRating = 0
-					local distfromtarget = DM.GetProperty(id, 'DistanceFromTarget'..'_Weapon_'..Projectile.WeaponIndex) or 0
+					local distfromtarget = DM.GetProperty(idi, 'DistanceFromTarget_Weapon_'..Projectile.WeaponIndex, 0)
 					local AttackRatingUpgrade = DM.GetProperty(idi, 'Upgrade_Weapon_'..Projectile.WeaponIndex..'_Attack Rating') or 0
 					local ATR_Tech = DM.GetProperty(idi, 'Tech_Accuracy', 0)
 					local AttackRating =  (CF.GetAttackRating(instigator) + AttackRatingUpgrade + ATR_Tech) * math.pow(0.75, distfromtarget / 10) * (1 + Projectile.DamageRadius * 2)
+					Unit.InstigatorsData = Unit.InstigatorsData or {}
 					Unit.InstigatorsData[Projectile.InstigatorId] = AttackRating
 					for ids, Atr in Unit.InstigatorsData do
 						if ids != Projectile.InstigatorId then
@@ -519,22 +519,21 @@ Unit = Class(OldUnit) {
 							local BaseClass =  DM.GetProperty(idi, 'BaseClass', 'Fighter')
 							local PrestigeClass =  DM.GetProperty(idi, 'PrestigeClass', 'Elite')
 							local DamageRating =  CF.GetDamageRating(instigator) or 0
-							local DamageBuff = (AoHBuff.GetBuffValue(instigator, 'Damage', 'ALL') / 100) or 0
+							local DamageBuff = (AoHBuff.GetBuffValue(instigator, 'Damage', 'ALL') or 0) / 100
 							local DamageClassMod = 0
 							if Projectile.DisplayName == 'Heavy Microwave Laser' and PromotedInst == 1 then
 								amountmod = amountmod * 0.5
 							end
 							if PromotedInst == 1 then
-								if DM.GetProperty(idi, 'Stamina') > 5 then
-									DamageClassMod = BCbp[BaseClass]['DamagePromotionModifier']
+								if DM.GetProperty(idi, 'Stamina', 0) > 5 then
+									DamageClassMod = (BCbp[BaseClass] and BCbp[BaseClass].DamagePromotionModifier) or 0
 								end
 							end
-							local Tech_Dam = DM.GetProperty(id, 'Tech_Damage', 0) / 100
+							local Tech_Dam = DM.GetProperty(idi, 'Tech_Damage', 0) / 100
 							amountmod = amountmod * (1 + DamageClassMod + DamageBuff + DamageRating + Tech_Dam)
 							if Projectile.DisplayName == 'Cold Beam' then
-								local ColdBeamDamMod = 1
-								ColdBeamDamMod = (ColdBeamBCMod[BaseClass] or 0.25 + ColdBeam(BCMod[BaseClass] or 0.25) +( PCMod[PrestigeClass] or 0.25)) / 2
-								local Int = DM.GetProperty(idi, 'Intelligence')
+								local ColdBeamDamMod = ((ColdBeamBCMod[BaseClass] or 0.25) + (ColdBeamPCMod[PrestigeClass] or 0.25)) / 2
+								local Int = DM.GetProperty(idi, 'Intelligence', 0)
 								local PowerModifier = CF.GetStanceModifier(instigator, 'PowerStrengh_Mod') + (DM.GetProperty(idi, 'Buff_PowerDamage_ALL_Add', 0) / 100)
 								local Power = math.ceil(math.pow(bpi.Economy.BuildCostMass, 0.7) * (2 + Int/25) * PowerModifier * 2)
 								amountmod = amountmod * ColdBeamDamMod  * (1 + Power/1000)
@@ -546,9 +545,10 @@ Unit = Class(OldUnit) {
 				-- Damage specialization section. Logically, if the damage general is applied to shields, that 's not the case for damage specializations. So we need to hit the unit first.
 				local DamageSpeMod = 1
 				local ApplySpeToCat = {EXPERIMENTAL = 'Damage to Experimentals', SUBCOMMANDER = 'Damage to SubCommanders', HIGHALTAIR = 'Damage to High Aircrafts', AIR = 'Damage to Ground Aircrafts', DEFENSE = 'Damage to Defenses', NAVAL = 'Damage to Navals', BOT = 'Damage to Bots', TANK = 'Damage to Tanks', STRUCTURE = 'Damage to Structures'}
+				local damageSpecialization = Projectile.DamageSpecialization or {}
 				for Category, Spe in ApplySpeToCat do
-					if table.find(bp.Categories, Category) and Projectile.DamageSpecialization[Spe] then
-						DamageSpeMod = DamageSpeMod + (Projectile.DamageSpecialization[Spe] / 100)
+					if table.find(bp.Categories, Category) and damageSpecialization[Spe] then
+						DamageSpeMod = DamageSpeMod + (damageSpecialization[Spe] / 100)
 					end
 				end
 				amountmod = amountmod * DamageSpeMod
@@ -574,12 +574,12 @@ Unit = Class(OldUnit) {
 				end
 				-- LOG('After Vanilla armor compatibility : '..amountmod)
 				-- Armor Absorb
-				if Promoted == 1 or DM.GetProperty(id, 'TechArmor') or DM.GetProperty(id, 'Tech_AP') then
+				if Promoted == 1 or DM.GetProperty(id, 'TechArmor', 0) > 0 or DM.GetProperty(id, 'Tech_AP', 0) > 0 then
 					if instigator then
 						local idi = instigator:GetEntityId()
 						local ArmorPiercing = (Projectile.ArmorPiercing or 0)
 						local armorabs = CF.GetArmorAbsorption(id, Projectile.WeaponCategory, ArmorPiercing, Projectile.DamType) / 100
-						local ArmorDebuff = AoHBuff.GetBuffValue(Unit, 'ArmorPerc', 'ALL')
+						local ArmorDebuff = AoHBuff.GetBuffValue(Unit, 'ArmorPerc', 'ALL') or 0
 						ArmorDebuff = math.max(ArmorDebuff, -200)
 						armorabs = armorabs * (1 - ArmorDebuff/100)
 						amountmod = amountmod * (1 - armorabs)
@@ -588,6 +588,7 @@ Unit = Class(OldUnit) {
 				-- LOG('after armor : '..amountmod)
 				-- min & max damages
 				local mindamagemod = 1 - (math.pow(0.9, (DM.GetProperty(id, 'Dexterity', 0) - 20)/5) * 0.35) -- higher dexterity give more min damage.
+				amountmod = math.max(0, amountmod)
 				amountmod = math.ceil(math.random(amountmod * mindamagemod, amountmod * 1.10))
 				-- LOG('min max : '..amountmod)
 				-- Damage numbers effect
@@ -602,7 +603,7 @@ Unit = Class(OldUnit) {
 					end
 				end
 				-- health and energy absorb feature
-				if table.find(bp.categories, 'WALL') then else -- if not table.find doesn't work ?
+				if not table.find(bp.Categories, 'WALL') then
 					if instigator then
 						local idi = instigator:GetEntityId()
 						local level = CF.GetUnitLevel(instigator)
@@ -612,17 +613,17 @@ Unit = Class(OldUnit) {
 						instigator:AdjustHealth(instigator, healthAbso)
 						if DM.GetProperty(idi, 'BaseClass', 0) == 'Ardent' then -- Ardent Health Absorption Bonus
 							local intelligence = DM.GetProperty(idi, 'Intelligence') or 0
-							local healthAbso = amountmod * (math.min(0.01 * level * intelligence/40, 0.4) + Projectile.ConversionToHealth / 100)
+							local healthAbso = amountmod * (math.min(0.01 * level * intelligence/40, 0.4) + (Projectile.ConversionToHealth or 0) / 100)
 							instigator:AdjustHealth(instigator, healthAbso)
 						end
 						if DM.GetProperty(idi, 'BaseClass', 0) == 'Ardent' then -- Ardent Energy Absorption Bonus
 							local intelligence = DM.GetProperty(idi, 'Intelligence') or 0
-							local EnergyAbso =  amountmod * (math.min(0.05 * level * intelligence/40, 1.5)+ Projectile.ConversionToEnergy / 100)
+							local EnergyAbso =  amountmod * (math.min(0.05 * level * intelligence/40, 1.5) + (Projectile.ConversionToEnergy or 0) / 100)
 							instigator:GetAIBrain():GiveResource('Energy', EnergyAbso)
 						end
 						local army = instigator:GetArmy()
-						if DM.GetProperty(army, 'AI_'..'Ardent'..'_'..CF.GetUnitLayerTypeHero(instigator)) > 0 then
-							local HealthAbsHallofFameBonus = CF.Calculate_HallofFameBonus(DM.GetProperty(army, 'AI_'..'Ardent'..'_'..CF.GetUnitLayerTypeHero(instigator)), 'Ardent') / 100
+						if DM.GetProperty(army, 'AI_'..'Ardent'..'_'..CF.GetUnitLayerTypeHero(instigator), 0) > 0 then
+							local HealthAbsHallofFameBonus = CF.Calculate_HallofFameBonus(DM.GetProperty(army, 'AI_'..'Ardent'..'_'..CF.GetUnitLayerTypeHero(instigator), 0), 'Ardent') / 100
 							local healthAbso = amountmod * HealthAbsHallofFameBonus
 							instigator:AdjustHealth(instigator, healthAbso)
 						end
@@ -630,7 +631,7 @@ Unit = Class(OldUnit) {
 				end
 			end
 			-- LOG('end : '..amountmod)
-			Unit.OldDoTakeDamage(Unit,instigator, amountmod, vector, Projectile.DamType or 'Normal') -- No destructive action on damage type values :)			
+			Unit.OldDoTakeDamage(Unit, instigator, amountmod, vector, damageType or Projectile.DamType or 'Normal')
 		end
 	end,
 	
@@ -1466,63 +1467,36 @@ Unit = Class(OldUnit) {
 		Unit.OldDestroyUnit(self, overkillRatio)
 	end,
 	
-	-----------------------------------------------------------------------------------------------------------------------------------
-	-- DESTRUCTIVE HOOKING (seems that it can only be done with destructive) - Adding Defense Rating Dodging - Full projectile dodge.--
-	-----------------------------------------------------------------------------------------------------------------------------------
-    OnCollisionCheck = function(self, other, firingWeapon)
-        if self.DisallowCollisions then
-            return false
-        end
-        if EntityCategoryContains(categories.PROJECTILE, other) then
-            if self:GetArmy() == other:GetArmy() then
-                return other.CollideFriendly
-            end
-        end
-        --Check for specific non-collisions
-        local bp = other:GetBlueprint()
-        if bp.DoNotCollideList then
-            for k, v in pairs(bp.DoNotCollideList) do
-                if EntityCategoryContains(ParseEntityCategory(v), self) then
-                    return false
-                end
-            end
-        end
-        bp = self:GetBlueprint()
-        if bp.DoNotCollideList then
-            for k, v in pairs(bp.DoNotCollideList) do
-                if EntityCategoryContains(ParseEntityCategory(v), other) then
-                    return false
-                end
-            end
-        end
-		if other.DamageData.DamageType then -- this has a double function : add any unknown instigatorid to the table and calculate the actual instigators global atr
-			local ProjData = Proj.Projectiles['ProjId'..other.DamageData.DamageType]
-			local CurrentInstigatorsAttackRating = 0
-			self.InstigatorsData[ProjData.InstigatorId] = ProjData.AttackRating
-			local c = 0
-			for ids, Atr in self.InstigatorsData do
-				c = c + 1
-				if ids != ProjData.InstigatorId then
-					if c == 1 then
-						CurrentInstigatorsAttackRating = CurrentInstigatorsAttackRating + Atr
-					else
-						CurrentInstigatorsAttackRating = CurrentInstigatorsAttackRating + Atr/4
-					end
-				else
-					if c == 1 then
-						CurrentInstigatorsAttackRating = CurrentInstigatorsAttackRating + ProjData.AttackRating
-					else
-						CurrentInstigatorsAttackRating = CurrentInstigatorsAttackRating + ProjData.AttackRating/4
-					end
-				end
-			end
-			self.GlobalInstigatorAtr = CurrentInstigatorsAttackRating
-			if CF.IsDefenseDodge(self, CurrentInstigatorsAttackRating,  ProjData.Stance or 'Normal') then
-				return false
+	OldOnCollisionCheck = Unit.OnCollisionCheck,
+	OnCollisionCheck = function(self, other, firingWeapon)
+		-- FAF's collision rules have changed substantially since the original mod.
+		-- Run them first, then layer AoH's dodge roll on valid projectile impacts.
+		if not Unit.OldOnCollisionCheck(self, other, firingWeapon) then
+			return false
+		end
+
+		local projectileData = other and other.DamageData
+		local metadata = projectileData and projectileData.AoH
+		if not metadata or not metadata.InstigatorId then
+			return true
+		end
+
+		local currentAttackRating = 0
+		self.InstigatorsData = self.InstigatorsData or {}
+		self.InstigatorsData[metadata.InstigatorId] = metadata.AttackRating or 0
+		local count = 0
+		for instigatorId, attackRating in self.InstigatorsData do
+			count = count + 1
+			if count == 1 then
+				currentAttackRating = currentAttackRating + attackRating
+			else
+				currentAttackRating = currentAttackRating + attackRating / 4
 			end
 		end
-		return true
-    end,
+		self.GlobalInstigatorAtr = currentAttackRating
+
+		return not CF.IsDefenseDodge(self, currentAttackRating, metadata.Stance or 'Normal')
+	end,
 ------------------------------------------------------------------------------------------------------------
 		
 	UpdateUnitData = function(self, XP, GenerateGlobalXP)

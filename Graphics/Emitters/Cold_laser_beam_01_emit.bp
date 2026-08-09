@@ -1,6 +1,6 @@
 BeamBlueprint {
     Lifetime = 10,
-    TextureName = '/mods/Alliance_Of_Heroes/Graphics/Textures/beam_blue_01.dds',
+    TextureName = '/mods/Alliance_Of_Heroes_Community_Edition/Graphics/Textures/beam_blue_01.dds',
     Thickness = 0.4,
     StartColor = {x=0.1,y=0.4,z=1,w=0.9}, # R,G,B,A
     EndColor = {x=0.1,y=0.5,z=1,w=0.9}, # R,G,B,A

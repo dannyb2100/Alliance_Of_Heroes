@@ -5,12 +5,12 @@
 #**
 #**  Summary  :  Cybran Energy Storage
 #**
-#**  Copyright © 2005 Gas Powered Games, Inc.  All rights reserved.
+#**  Copyright Â© 2005 Gas Powered Games, Inc.  All rights reserved.
 #****************************************************************************
 
 local CEnergyStorageUnit= import('/lua/cybranunits.lua').CEnergyStorageUnit
 
-URB1105 = Class(CEnergyStorageUnit) {
+URB1105 = ClassUnit(CEnergyStorageUnit) {
     DestructionPartsChassisToss = {'URB1105'},
 
     OnStopBeingBuilt = function(self,builder,layer)

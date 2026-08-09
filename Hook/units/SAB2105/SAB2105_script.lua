@@ -5,11 +5,11 @@
 #**
 #**  Summary  :  Aeon Energy Storage
 #**
-#**  Copyright © 2005 Gas Powered Games, Inc.  All rights reserved.
+#**  Copyright Â© 2005 Gas Powered Games, Inc.  All rights reserved.
 #****************************************************************************
 local AEnergyStorageUnit = import('/lua/aeonunits.lua').AEnergyStorageUnit
 
-UAB1105 = Class(AEnergyStorageUnit) {
+UAB1105 = ClassUnit(AEnergyStorageUnit) {
 
     OnStopBeingBuilt = function(self,builder,layer)
         AEnergyStorageUnit.OnStopBeingBuilt(self,builder,layer)

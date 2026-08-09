@@ -1,74 +1,73 @@
-local V = import('/lua/Utilities.lua')
+----------------------------
+-- Alliance of Heroes: CE --
+-- FAF 3836 projectile hook -
+----------------------------
 
-local oldprojectile = Projectile
-Projectile = Class(oldprojectile) {
-    oldPassDamageData = Projectile.PassDamageData,
-	PassDamageData = function(self, DamageData)
-		-- Ready for hooking
-		Projectile.oldPassDamageData(self, DamageData)
-    end,
-	
-	oldOnImpact = Projectile.OnImpact, 
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
+local AoHDamage = import(ModPath..'Modules/Damage.lua')
+
+local OldProjectile = Projectile
+Projectile = ClassProjectile(OldProjectile) {
 	OnImpact = function(self, targetType, targetEntity)
-		if targetEntity and self then
+		local damageData = self.DamageData
+		if targetEntity and targetEntity.GetOrientation and damageData and damageData.AoH
+			and damageData.DamageAmount
+		then
 			local qx, qy, qz, qw = unpack(targetEntity:GetOrientation())
-			local a = math.atan2(2.0*(qx*qz + qw*qy), qw*qw + qx*qx - qz*qz - qy*qy)
-			local current_yaw = math.floor(a * (180 / math.pi) + 0.5) + 180		
-			qx2, qy2, qz2, qw2 = unpack(self:GetOrientation())
-			a2 = math.atan2(2.0*(qx2*qz2 + qw2*qy2), qw2*qw2 + qx2*qx2 - qz2*qz2 - qy2*qy2)
-			current_yaw2 = math.floor(a2 * (180 / math.pi) + 0.5) + 180	
-			local Angle = math.abs(math.floor(current_yaw2 - current_yaw))	
-			if  self.DamageData.DamageAmount then
-				if Angle < 30 or Angle > 330 then 
-					self.DamageData.DamageAmount = self.DamageData.DamageAmount * 1.10 -- + 10% damage on rear 
-				elseif Angle > 70 and Angle < 110 then
-					self.DamageData.DamageAmount = self.DamageData.DamageAmount * 1.05 -- + 5% damage on side
-				elseif Angle > 250 and Angle < 290 then
-					self.DamageData.DamageAmount = self.DamageData.DamageAmount * 1.05 -- + 5% damage on side
-				elseif Angle > 150 and Angle < 210 then
-					self.DamageData.DamageAmount = self.DamageData.DamageAmount * 0.95 -- - 5 % damage on front
-				end
+			local targetAngle = math.atan2(2.0 * (qx * qz + qw * qy), qw * qw + qx * qx - qz * qz - qy * qy)
+			local targetYaw = math.floor(targetAngle * (180 / math.pi) + 0.5) + 180
+
+			local pqx, pqy, pqz, pqw = unpack(self:GetOrientation())
+			local projectileAngle = math.atan2(2.0 * (pqx * pqz + pqw * pqy),
+				pqw * pqw + pqx * pqx - pqz * pqz - pqy * pqy)
+			local projectileYaw = math.floor(projectileAngle * (180 / math.pi) + 0.5) + 180
+			local angle = math.mod(math.abs(projectileYaw - targetYaw), 360)
+
+			if angle < 30 or angle > 330 then
+				damageData.DamageAmount = damageData.DamageAmount * 1.10
+			elseif (angle > 70 and angle < 110) or (angle > 250 and angle < 290) then
+				damageData.DamageAmount = damageData.DamageAmount * 1.05
+			elseif angle > 150 and angle < 210 then
+				damageData.DamageAmount = damageData.DamageAmount * 0.95
 			end
 		end
-		Projectile.oldOnImpact(self, targetType, targetEntity)
+
+		OldProjectile.OnImpact(self, targetType, targetEntity)
 	end,
-	
-	OldDoDamage = Projectile.DoDamage,
-	DoDamage = function(self, instigator, DamageData, targetEntity)	
-		-- Ready for hooking
-		Projectile.OldDoDamage(self, instigator, DamageData, targetEntity)
-    end,
 
-	OldOnCollisionCheck = Projectile.OnCollisionCheck,
-	OnCollisionCheck = function(self, other)
-		local id = other:GetEntityId()
-
-		-- If we return false the thing hitting us has no idea that it came into contact with us.
-		-- By default, anything hitting us should know about it so we return true.
-
-		if self:GetArmy() == other:GetArmy() then return false end
-
-		local dnc_cats = categories.TORPEDO + categories.MISSILE + categories.DIRECTFIRE
-		if EntityCategoryContains(dnc_cats, self) and EntityCategoryContains(dnc_cats, other) then
-			return false
+	DoDamage = function(self, instigator, damageData, targetEntity, cachedPosition)
+		local metadata = damageData and damageData.AoH
+		local dotTime = metadata and damageData.DoTTime or 0
+		local dotPulses = metadata and damageData.DoTPulses or 0
+		local dotPosition
+		if dotTime > 0 and dotPulses > 1 and (damageData.DamageRadius or 0) > 0 then
+			dotPosition = self:GetPosition()
 		end
 
-		if other:GetBlueprint().Physics.HitAssignedTarget and other:GetTrackingTarget() ~= self then
-			return false
+		-- FAF's stock DoT worker only receives primitive damage fields. Suppress
+		-- it for AoH shots and start the context-aware equivalent below.
+		if dotTime > 0 then
+			damageData.DoTTime = 0
+		end
+		AoHDamage.PushContext(metadata)
+		OldProjectile.DoDamage(self, instigator, damageData, targetEntity, cachedPosition)
+		AoHDamage.PopContext(metadata)
+		if dotTime > 0 then
+			damageData.DoTTime = nil
 		end
 
-		local dnc
-		for _, p in {{self, other}, {other, self}} do
-			dnc = p[1]:GetBlueprint().DoNotCollideList
-			if dnc then
-				for k, v in dnc do
-					if EntityCategoryContains(ParseEntityCategory(v), p[2]) then
-						return false
-					end
-				end
+		local remainingPulses = dotPulses - 1
+		if metadata and dotTime > 0 and remainingPulses >= 1 then
+			local pulseInterval = dotTime / remainingPulses
+			local radius = damageData.DamageRadius or 0
+			if radius > 0 then
+				ForkThread(AoHDamage.AreaDoTThread, metadata, instigator, dotPosition, remainingPulses,
+					pulseInterval, radius, damageData.DamageAmount, damageData.DamageType,
+					damageData.DamageFriendly, damageData.DamageSelf or false)
+			elseif targetEntity then
+				ForkThread(AoHDamage.UnitDoTThread, metadata, instigator, targetEntity, remainingPulses,
+					pulseInterval, damageData.DamageAmount, damageData.DamageType)
 			end
 		end
-
-		return true
-    end,
+	end,
 }

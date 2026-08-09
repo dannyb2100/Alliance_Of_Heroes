@@ -1,0 +1,3 @@
+# Local FAF smoke-test output
+faf-runtime-*.log
+.faf-smoke/

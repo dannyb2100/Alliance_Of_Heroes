@@ -1,5 +1,5 @@
 local EmitterProjectile = import('/lua/sim/defaultprojectiles.lua').EmitterProjectile
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local NullShell = import('/lua/sim/defaultprojectiles.lua').NullShell
 local RandomFloat = import('/lua/utilities.lua').GetRandomFloat
 local EffectTemplate = import('/lua/EffectTemplates.lua')

@@ -1,21 +1,26 @@
-name = "Alliance Of Heroes PRE-ALPHA"
-version = 179
-copyright = "Please ask for authorization before using part of the code or modify the mod. Send me private message on FAF forums."
-description = "RPG mod, extended veterancy, custom armors and weapons upgrades, a full redesigned tech tree applied to all units. Any feedback on FAF forums/mods/Alliance of Heroes. Have fun !"
-author = "Franck83"
-icon = "/mods/Alliance_Of_Heroes/mod_icon.png"
-url = "http://forums.faforever.com/viewtopic.php?f=41&t=14919&sid=a1596b331acfbe87dd8e9f34af2a3e87"
-uid = "14A9EAB2-E851-78DB-A1F3-279"
+name = "Alliance of Heroes: Community Edition"
+version = 1
+copyright = "Original work by Franck83; Community Edition changes copyright 2026 dannyb2100 and contributors. See NOTICE.md."
+description = "Compatibility port of Alliance of Heroes v179 for current Forged Alliance Forever. RPG progression, extended veterancy, armor and weapon upgrades, powers, and the redesigned land-unit tech tree. Development build targeting FAF game version 3836."
+author = "Franck83 (original); dannyb2100 (Community Edition maintainer)"
+icon = "/mods/Alliance_Of_Heroes_Community_Edition/mod_icon.png"
+url = "https://github.com/dannyb2100/Alliance_Of_Heroes"
+github = "https://github.com/dannyb2100/Alliance_Of_Heroes"
+uid = "c25da082-ce41-4bd8-8344-f73a6d633b4a"
 selectable = true
 enabled = true
 exclusive = false
 ui_only = false
 
-conflicts   = { 
-    "24a0c2f6-59b6-489e-a899-6cd342b2a0a9", -- This lag the game
-}
+requires = {}
+requiresNames = {}
+before = {}
+after = {}
 
--- This is an Exclusive Forged Alliance Forever Mod for the Chris Taylor's Supreme Commander Forged Alliance Game.
+conflicts = {
+    "14A9EAB2-E851-78DB-A1F3-279",          -- Alliance of Heroes v179
+    "24a0c2f6-59b6-489e-a899-6cd342b2a0a9", -- Historical conflict retained from v179
+}
 
 -- version 179
 -- [Added] Training logistics at the Research Center

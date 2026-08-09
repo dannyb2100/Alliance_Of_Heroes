@@ -73,7 +73,7 @@
 --- Regen (ALL)
 --------------------------------------------------------------	
 
-local ModPath = '/mods/Alliance_Of_Heroes/'	
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local CF = import(ModPath..'Modules/Calculate_Formula.lua')
 	
 ApplyBuff = function(unit, AoHBuffBlueprint)

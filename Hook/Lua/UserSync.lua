@@ -1,9 +1,9 @@
-local DM = import('/Mods/Alliance_Of_Heroes/Modules/DataManager.lua')
+local DM = import('/mods/Alliance_Of_Heroes_Community_Edition/Modules/DataManager.lua')
 
 local oldOnSync = OnSync
 function OnSync()
 	oldOnSync()
-	if Sync.Data then
-		DM.SetSync(Sync.Data)
+	if Sync.AoHCE then
+		DM.SetSync(Sync.AoHCE)
 	end
 end

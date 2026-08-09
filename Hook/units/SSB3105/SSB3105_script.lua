@@ -5,11 +5,11 @@
 #**
 #**  Summary  :  Aeon Energy Storage
 #**
-#**  Copyright © 2005 Gas Powered Games, Inc.  All rights reserved.
+#**  Copyright Â© 2005 Gas Powered Games, Inc.  All rights reserved.
 #****************************************************************************
 local SEnergyStorageUnit = import('/lua/seraphimunits.lua').SEnergyStorageUnit
 
-XSB1105 = Class(SEnergyStorageUnit) {
+XSB1105 = ClassUnit(SEnergyStorageUnit) {
 
     OnStopBeingBuilt = function(self,builder,layer)
         SEnergyStorageUnit.OnStopBeingBuilt(self,builder,layer)

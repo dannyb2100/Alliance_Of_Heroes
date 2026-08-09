@@ -23,8 +23,8 @@ EmitterBlueprint {
 	LowFidelity = true,
 	MedFidelity = true,
 	HighFidelity = true,
-	Texture = [[/mods/Alliance_Of_Heroes//Graphics/Emitters/ring_11.dds]],
-	RampTexture = [[/mods/alliance_of_heroes/graphics/emitters/ramp_green.dds]],
+	Texture = [[/mods/Alliance_Of_Heroes_Community_Edition//Graphics/Emitters/ring_11.dds]],
+	RampTexture = [[/mods/Alliance_Of_Heroes_Community_Edition/graphics/emitters/ramp_green.dds]],
 	XDirectionCurve = {
 		XRange = 7.00,
 		Keys = {

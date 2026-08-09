@@ -5,7 +5,7 @@
 -- Formula and tools.
 
 
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local BCbp = import(ModPath..'Modules/ClassDefinitions.lua').BaseClassBlueprint
 local Skills = import(ModPath..'Modules/Skills.lua').Skills

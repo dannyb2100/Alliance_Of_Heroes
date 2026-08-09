@@ -21,8 +21,6 @@ local adj = {         	    -- SIZE4     SIZE8   SIZE12    SIZE16   SIZE20
         MassProduction=     {0.25, 0.125, 0.083334, 0.0625, 0.005},
     },
 }
-adj.Hydrocarbon = adj.T2PowerGenerator
-
 for a, buffs in adj do
     _G[a .. 'AdjacencyBuffs'] = {}
     for t, sizes in buffs do

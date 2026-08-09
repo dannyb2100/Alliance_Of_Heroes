@@ -24,7 +24,7 @@ EmitterBlueprint {
 	MedFidelity = true,
 	HighFidelity = true,
 	Texture = [[/textures/particles/plasma01.dds]],
-	RampTexture = [[/mods/alliance_of_heroes/graphics/emitters/ramp_green.dds]],
+	RampTexture = [[/mods/Alliance_Of_Heroes_Community_Edition/graphics/emitters/ramp_green.dds]],
 	XDirectionCurve = {
 		XRange = 50.00,
 		Keys = {

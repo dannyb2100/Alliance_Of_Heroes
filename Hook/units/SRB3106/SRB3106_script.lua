@@ -5,12 +5,12 @@
 #**
 #**  Summary  :  Cybran Mass Storage
 #**
-#**  Copyright © 2005 Gas Powered Games, Inc.  All rights reserved.
+#**  Copyright Â© 2005 Gas Powered Games, Inc.  All rights reserved.
 #****************************************************************************
 
 local CMassStorageUnit = import('/lua/cybranunits.lua').CMassStorageUnit
 
-URB1106 = Class(CMassStorageUnit) {
+URB1106 = ClassUnit(CMassStorageUnit) {
     OnStopBeingBuilt = function(self,builder,layer)
         CMassStorageUnit.OnStopBeingBuilt(self,builder,layer)
         self:ForkThread(self.AnimThread)

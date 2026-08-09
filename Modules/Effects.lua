@@ -1,4 +1,4 @@
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local Entity = import('/lua/sim/Entity.lua').Entity
 
 function DrawNumbers(Unit, Amount, Color)

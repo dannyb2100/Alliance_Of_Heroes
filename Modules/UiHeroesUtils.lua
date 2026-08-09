@@ -8,7 +8,7 @@ local LayoutHelpers = import('/lua/maui/layouthelpers.lua')
 local Bitmap = import('/lua/maui/bitmap.lua').Bitmap
 local Tooltip = import('/lua/ui/game/tooltip.lua')
 local parent = import('/lua/ui/game/borders.lua').GetMapGroup()
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local ModPathIcons = ModPath..'Graphics/Icons/'
 local Group = import('/lua/maui/group.lua').Group
 local Tooltip = import('/lua/ui/game/tooltip.lua')
@@ -43,8 +43,10 @@ function InitDialogContent(Width, Height, TitleText, FontSize)
 		return title
 	end
 	local dialogContent = Group(GetFrame(0))
-	dialogContent.Width:Set(Width)
-	dialogContent.Height:Set(Height)
+	-- LayoutHelpers applies FAF's current ui_scale. The legacy direct assignments
+	-- left the dialog frame unscaled while all offsets and TextArea controls grew,
+	-- causing controls to overflow the frame on modern high-DPI layouts.
+	LayoutHelpers.SetDimensions(dialogContent, Width, Height)
 	dialog = Popup(GetFrame(0), dialogContent)
 	if TitleText then
 		local title = CreateDialogTitle(dialogContent, TitleText, FontSize or 14)
@@ -144,8 +146,7 @@ function CreateClickTextWithTooltipBox(Content, Text, keyx, keyobjx, x, keyy, ke
 	local iconpath = _iconpath
 	local iconpathMouseEnter = _iconpathMouseEnter
 	uiobjbox:SetTexture(UIUtil.UIFile(iconpath))
-	uiobjbox.Width:Set(Width)
-	uiobjbox.Height:Set(Height)
+	LayoutHelpers.SetDimensions(uiobjbox, Width, Height)
 	UiPos(uiobjbox, Content, keyx, keyobjx, x, keyy, keyobjy, y)
 	local uiobjtext = UIUtil.CreateText(Content, Text or '', FontSize or 12, Font or UIUtil.bodyFont)
 	uiobjtext:SetColor(Color or UIUtil.fontColor)
@@ -272,7 +273,7 @@ function CreateItemList(Content, NumberOfItems, Width, List, keyx, keyobjx, x, k
 	uiobj:ShowMouseoverItem(ShowMouseOverIt)
 	local height = NumberOfItems * uiobj:GetRowHeight()
 	uiobj.Height:Set(height)
-	uiobj.Width:Set(Width)
+	LayoutHelpers.SetWidth(uiobj, Width)
 	UiPos(uiobj, Content, keyx, keyobjx, x, keyy, keyobjy, y)
 	if List then
 		for _, Item in List do
@@ -419,14 +420,16 @@ function CreateHistogramBar(Content, keyx, keyobjx, x, keyy, keyobjy, y, _Height
 	local Width = _Width
 	local TexturePath = _TexturePath
 	local uiobj = Bitmap(Content, UIUtil.UIFile(TexturePath))
-	uiobj.Height:Set(Height)
-    uiobj.Width:Set(Width)
+	local ScaledHeight = LayoutHelpers.ScaleNumber(Height)
+	local ScaledWidth = LayoutHelpers.ScaleNumber(Width)
+	uiobj.Height:Set(ScaledHeight)
+	uiobj.Width:Set(ScaledWidth)
 	UiPos(uiobj, Content, keyx, keyobjx, x, keyy, keyobjy, y)
 	local function SetValueWidth(percent)
-		uiobj.Width:Set(Width * percent)
+		uiobj.Width:Set(ScaledWidth * percent)
 	end
 	local function SetValueHeight(percent)
-		uiobj.Height:Set(-Height * percent)
+		uiobj.Height:Set(-ScaledHeight * percent)
 	end
 	local function SetTextures(TextureFile)
 		uiobj:SetTexture(UIUtil.UIFile(TextureFile))	
@@ -463,8 +466,7 @@ function CreateBackGround(Content, keyx, keyobjx, x, keyy, keyobjy, y, _Height, 
 	local Width = _Width
 	local TexturePath = _TexturePath
 	local uiobj = Bitmap(Content, UIUtil.UIFile(TexturePath))
-	uiobj.Height:Set(Height)
-    uiobj.Width:Set(Width)
+	LayoutHelpers.SetDimensions(uiobj, Width, Height)
 	uiobj:DisableHitTest(true)
 	UiPos(uiobj, Content, keyx, keyobjx, x, keyy, keyobjy, y)
 	local function AddTitle(Text, keyx, keyobjx, x, keyy, keyobjy, y, FontSize, Font, Color, ColorEnter)

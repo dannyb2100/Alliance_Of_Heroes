@@ -1,4 +1,4 @@
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local CF = import(ModPath..'Modules/Calculate_Formula.lua')
 local FX = import(ModPath..'Modules/Effects.lua')
@@ -145,7 +145,7 @@ function StrikeData(unit) -- Mandatory if this function is called. When DM.SetPr
 	local PowerModifier = CF.GetStanceModifier(unit, 'PowerStrengh_Mod') + (AoHBuff.GetBuffValue(unit, 'PowerDamage', 'ALL') / 100)
 	local Power = math.ceil(math.pow(bp.Economy.BuildCostMass, 0.7) * (2 + Int/25) * PowerModifier * 4)
 	local Power = math.ceil(Power * RankLevel)
-	StrikeData.ProjectileBp = '/Mods/Alliance_Of_Heroes/Modules/Projectiles/ADFOverCharge01/ADFOverCharge01_proj.bp'
+	StrikeData.ProjectileBp = '/mods/Alliance_Of_Heroes_Community_Edition/Modules/Projectiles/ADFOverCharge01/ADFOverCharge01_proj.bp'
 	StrikeData.InitialDamageAmount = Power
 	StrikeData.DamageAmount = math.ceil(Power * 0.2)
 	StrikeData.DamageRadius = 2

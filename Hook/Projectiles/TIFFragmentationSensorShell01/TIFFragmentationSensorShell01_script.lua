@@ -5,6 +5,7 @@ local EffectTemplate = import('/lua/EffectTemplates.lua')
 local TArtilleryProjectile = import('/lua/terranprojectiles.lua').TArtilleryProjectile
 local RandomFloat = import('/lua/utilities.lua').GetRandomFloat
 local VizMarker = import('/lua/sim/VizMarker.lua').VizMarker
+local AoHDamage = import('/mods/Alliance_Of_Heroes_Community_Edition/Modules/Damage.lua')
 
 TIFFragmentationSensorShell01 = Class(TArtilleryProjectile) {
                
@@ -23,7 +24,10 @@ TIFFragmentationSensorShell01 = Class(TArtilleryProjectile) {
         local velocity = 6
     
 		# One initial projectile following same directional path as the original
-        self:CreateChildProjectile(ChildProjectileBP):SetVelocity(vx, vy, vz):SetVelocity(velocity):PassDamageData(self.DamageData)
+		local initialProjectile = self:CreateChildProjectile(ChildProjectileBP)
+		initialProjectile:SetVelocity(vx, vy, vz)
+		initialProjectile:SetVelocity(velocity)
+		AoHDamage.PassToChildProjectile(initialProjectile, self.DamageData)
    		
 		# Create several other projectiles in a dispersal pattern
         local numProjectiles = 4
@@ -45,7 +49,7 @@ TIFFragmentationSensorShell01 = Class(TArtilleryProjectile) {
             local proj = self:CreateChildProjectile(ChildProjectileBP)
             proj:SetVelocity(xVec,yVec,zVec)
             proj:SetVelocity(velocity)
-            proj:PassDamageData(self.DamageData)                        
+			AoHDamage.PassToChildProjectile(proj, self.DamageData)
         end
         local pos = self:GetPosition()
         -- local spec = { -- Franck83 - Don't know why but this broke the AoH mod

@@ -5,7 +5,7 @@
 
 -- Here is the code for all weapons upgrades data -
 
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 
 

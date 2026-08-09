@@ -24,7 +24,7 @@ local RadioButton = import('/lua/ui/controls/RadioButton.lua').RadioButton
 local ItemList = import('/lua/maui/itemlist.lua').ItemList
 local Slider = import('/lua/maui/slider.lua').Slider
 
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local ModPathIcons = ModPath..'Graphics/Icons/'
 
 local UmUi = {} -- list of Ui objects7
@@ -40,6 +40,22 @@ local ArmorModifiers =  import(ModPath..'Modules/ArmorModifiers.lua')
 local LandTechTreeModifiers = import(ModPath..'Modules/LandTechUi.lua').Modifiers
 local AoHBuff = import(ModPath..'Modules/AoHBuff.lua')
 local BCbp = import(ModPath..'Modules/ClassDefinitions.lua').BaseClassBlueprint
+
+
+-- Keep AoH controls attached to the live FAF command cluster. Unlike a fixed
+-- distance from the screen edge, this follows mini/left/right layouts and UI
+-- scale changes without placing the mod underneath the command bar.
+local function AnchorAboveCommandCluster(control, leftOffset, bottomPadding, fallbackBottomOffset)
+	local controlCluster = GameMain.GetControlCluster()
+	LayoutHelpers.AtLeftIn(control, parent, leftOffset or 0)
+	if controlCluster then
+		control.Bottom:Set(function()
+			return math.floor(controlCluster.Top() - LayoutHelpers.ScaleNumber(bottomPadding or 0))
+		end)
+	else
+		LayoutHelpers.AtBottomIn(control, parent, fallbackBottomOffset or 0)
+	end
+end
 
 
 -- Templates
@@ -154,8 +170,7 @@ function CreateClickBox(UI, BoxNumber, BoxPath, BoxPathMouseEnter, xFromParent, 
 	-- box
 	local StaticBox = Bitmap(UI)
 	UmUi['Box_' .. BoxNumber] = StaticBox
-	UmUi['Box_' .. BoxNumber].Height:Set(SizeHeight or 25)
-	UmUi['Box_' .. BoxNumber].Width:Set(SizeWidth or 90)
+	LayoutHelpers.SetDimensions(UmUi['Box_' .. BoxNumber], SizeWidth or 90, SizeHeight or 25)
 	UmUi['Box_' .. BoxNumber].OnMouseEnter = false
 	-- text
 	local StaticText = UIUtil.CreateText(UI, '', 11, UIUtil.bodyFont)
@@ -624,7 +639,7 @@ function ArmorUpgrades_Dialog(_id)
 			ModifiersItemList:AddItem(key)
 			ModifiersValueList:AddItem(ArmorModifiers.GetPrefix(key)..ValuesNew[key]..ArmorModifiers.GetSuffix(key))	
 		end
-		ModifiersBackG.Height:Set(table.getn(CF.ExtractKeys(TableDiff)) * 15 + 25)
+		LayoutHelpers.SetHeight(ModifiersBackG, table.getn(CF.ExtractKeys(TableDiff)) * 15 + 25)
 		for i, key in CF.ExtractKeys(AvailableTemplateList) do
 			if CF.GetSpaceUsedByArmor(unit, key, ArmorTemplatesLevels) <= CF.GetAvailableSpace(unit) then
 				TemplateList:AddItem(key)
@@ -968,7 +983,7 @@ function WeaponUpgrades_Dialog(_id)
 			ModifiersItemList:AddItem(key)
 			ModifiersValueList:AddItem(WeaponModifiers.GetPrefix(key)..ValuesNew[key]..WeaponModifiers.GetSuffix(key))	
 		end
-		ModifiersBackG.Height:Set(table.getn(CF.ExtractKeys(TableDiff)) * 15 + 25)
+		LayoutHelpers.SetHeight(ModifiersBackG, table.getn(CF.ExtractKeys(TableDiff)) * 15 + 25)
 		for i, key in CF.ExtractKeys(AvailableTemplateList) do
 			TemplateList:AddItem(key)
 		end
@@ -1298,11 +1313,10 @@ end
 
 function CreateProgressBar(Name, xpos, ypos, Height, Width, TexturePath)
 	local StaticBar = Bitmap(UI, UIUtil.UIFile(TexturePath))
-    StaticBar.Height:Set(Height)
-    StaticBar.Width:Set(Width)
+	LayoutHelpers.SetDimensions(StaticBar, Width, Height)
     LayoutHelpers.AtLeftTopIn(StaticBar, UI, xpos, ypos)
 	UmUi['ProgressBar_'..Name] = StaticBar
-	UmUi['ProgressBar_'..Name]._Width = Width
+	UmUi['ProgressBar_'..Name]._Width = LayoutHelpers.ScaleNumber(Width)
 	UmUi['ProgressBar_'..Name]:DisableHitTest(true)
 end
 
@@ -1321,8 +1335,7 @@ function CreateUnitUi()
 	
 	-- Enhanced Tooltip UI
 	UmUi['EnhancedTooltipUi'] = Bitmap(parent, UIUtil.UIFile(ModPath.."Modules/Graphics/FullBlack.dds"))
-    UmUi['EnhancedTooltipUi'].Height:Set(82)
-    UmUi['EnhancedTooltipUi'].Width:Set(280)
+	LayoutHelpers.SetDimensions(UmUi['EnhancedTooltipUi'], 280, 82)
     LayoutHelpers.AtLeftTopIn(UmUi['EnhancedTooltipUi'], parent, 10, 450)
 	UmUi['EnhancedTooltipUi']:SetAlpha(0.7, true)
 	local titleoffset = 5
@@ -1376,10 +1389,8 @@ function CreateUnitUi()
 	
 	-- Creating UnitUi
 	UnitUi = Bitmap(parent, UIUtil.UIFile(ModPath.."Modules/Graphics/50Transp.dds"))
-	UnitUi.Height:Set(200)
-    UnitUi.Width:Set(200)
-	LayoutHelpers.AtBottomIn(UnitUi, parent, 320)
-	LayoutHelpers.AtLeftIn(UnitUi, parent, 10)
+	LayoutHelpers.SetDimensions(UnitUi, 200, 200)
+	AnchorAboveCommandCluster(UnitUi, 10, 35, 320)
 	UnitUi:DisableHitTest(true)
 		
 	-- BaseClass and Prestige Class Icon
@@ -1445,8 +1456,7 @@ function CreateUnitUi()
 	
 	-- Capacitor background
 	Capacitors_BackG = Bitmap(parent, UIUtil.UIFile(ModPath.."/Graphics/Capacitors_Background.dds"))
-	LayoutHelpers.AtBottomIn(Capacitors_BackG, parent, 114)
-	LayoutHelpers.AtLeftIn(Capacitors_BackG, parent, 485)
+	AnchorAboveCommandCluster(Capacitors_BackG, 485, 8, 114)
 	Capacitors_BackG:Hide()
 
 	-- Hero Level
@@ -1515,8 +1525,7 @@ function CreateUnitUi()
 	
 	-- Creating Promotion Boxes
 	UIPromotion = Bitmap(parent, UIUtil.UIFile(ModPath.."Modules/Graphics/50Transp.dds"))
-    UIPromotion.Height:Set(400)
-    UIPromotion.Width:Set(400)
+	LayoutHelpers.SetDimensions(UIPromotion, 400, 400)
 	LayoutHelpers.AtLeftTopIn(UIPromotion, UmUi['PrestigeClass'], -100, 0)
 	local z = 1
 	local y = 170
@@ -1530,10 +1539,8 @@ function CreateUnitUi()
 	
 	-- Creating Power boxes
 	UIPower = Bitmap(parent, UIUtil.UIFile(ModPath.."Modules/Graphics/50Transp.dds"))
-	UIPower.Height:Set(200)
-    UIPower.Width:Set(800)
-	LayoutHelpers.AtBottomIn(UIPower, parent, 160)
-	LayoutHelpers.AtLeftIn(UIPower, parent, 790)
+	LayoutHelpers.SetDimensions(UIPower, 800, 200)
+	AnchorAboveCommandCluster(UIPower, 790, 55, 160)
 	UIPower:DisableHitTest(true)
 	local x = -100
 	local y = 0
@@ -1549,10 +1556,8 @@ function CreateUnitUi()
 	
 	-- Creating Stances boxes
 	UIStances = Bitmap(parent, UIUtil.UIFile(ModPath.."Modules/Graphics/50Transp.dds"))
-	UIStances.Height:Set(200)
-    UIStances.Width:Set(200)
-	LayoutHelpers.AtBottomIn(UIStances, parent, 183)
-	LayoutHelpers.AtLeftIn(UIStances, parent, 500)
+	LayoutHelpers.SetDimensions(UIStances, 200, 200)
+	AnchorAboveCommandCluster(UIStances, 500, 55, 183)
 	UIStances:DisableHitTest(true)
 	UmUi['Stance_Normal'] = UiH.CreateButtonBitmap(UIStances, ModPathIcons..'Stance_Normal.dds', ModPathIcons..'Stance_Normal_Selected.dds', 'AtLeftIn', UIStances, 0, 'Below', UIStances, 0)
 	UmUi['Stance_Normal'].OnClickLeft = function(self)
@@ -2892,7 +2897,7 @@ end
 
 
 function SetEnhancedTooltip(targetUi, DescriptionTtip, PowerName, UnitId)
-	UmUi['EnhancedTooltipUi'].Width:Set(DescriptionTtip.Width)
+	LayoutHelpers.SetWidth(UmUi['EnhancedTooltipUi'], DescriptionTtip.Width)
 	local c = 0
 	for i = 1, 32 do
 		if DescriptionTtip.Line[i] then
@@ -2904,7 +2909,7 @@ function SetEnhancedTooltip(targetUi, DescriptionTtip, PowerName, UnitId)
 			UmUi['EnhancedTooltipUi'..i..'Text'].PowerCastName = PowerName
 			if DescriptionTtip.Line[i][3] != nil then
 				UmUi['EnhancedTooltipUi'..i..'Box']:EnableHitTest(true)
-				UmUi['EnhancedTooltipUi'..i..'Box'].Width:Set(DescriptionTtip.Width - 20)
+				LayoutHelpers.SetWidth(UmUi['EnhancedTooltipUi'..i..'Box'], DescriptionTtip.Width - 20)
 				UmUi['EnhancedTooltipUi'..i..'Box']:Show()
 				UmUi['EnhancedTooltipUi'..i..'Box'].PowerCastName = PowerName
 				UmUi['EnhancedTooltipUi'..i..'Box'].TtipChoice = DescriptionTtip.Line[i][3]
@@ -2919,8 +2924,19 @@ function SetEnhancedTooltip(targetUi, DescriptionTtip, PowerName, UnitId)
 			UmUi['EnhancedTooltipUi'..i..'Box']:Hide()
 		end
 	end
-	UmUi['EnhancedTooltipUi'].Height:Set(c * 14 + 18)
-	LayoutHelpers.AtLeftTopIn(UmUi['EnhancedTooltipUi'], targetUi, DescriptionTtip.OffSetX or 0, - (c * 15 + 30) + (DescriptionTtip.OffSetY or 0))
+	LayoutHelpers.SetHeight(UmUi['EnhancedTooltipUi'], c * 14 + 18)
+	local tooltipUi = UmUi['EnhancedTooltipUi']
+	local offsetX = LayoutHelpers.ScaleNumber(DescriptionTtip.OffSetX or 0)
+	local offsetY = LayoutHelpers.ScaleNumber(- (c * 15 + 30) + (DescriptionTtip.OffSetY or 0))
+	local margin = LayoutHelpers.ScaleNumber(8)
+	tooltipUi.Left:Set(function()
+		local desired = targetUi.Left() + offsetX
+		return math.max(parent.Left() + margin, math.min(desired, parent.Right() - tooltipUi.Width() - margin))
+	end)
+	tooltipUi.Top:Set(function()
+		local desired = targetUi.Top() + offsetY
+		return math.max(parent.Top() + margin, math.min(desired, parent.Bottom() - tooltipUi.Height() - margin))
+	end)
 	UmUi['EnhancedTooltipUi']:Show()
 end
 

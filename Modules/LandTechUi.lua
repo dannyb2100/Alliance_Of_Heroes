@@ -4,7 +4,7 @@
 ---- Franck83 2018 -----
 ------------------------
 
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local ModPathIcons = ModPath..'Graphics/Icons/'
 local UiH = import(ModPath..'Modules/UiHeroesUtils.lua')
 local DM = import(ModPath..'Modules/DataManager.lua')

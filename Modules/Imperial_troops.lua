@@ -3,7 +3,7 @@
 -- Franck83
 -- Locked feature since version 135 because of performance issues.
 
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local DifficultyMod = {['No Imperial Troops'] = 0, ['Low Trained Imperial Troops'] = 0.5, ['Trained Imperial Troops'] = 1, ['Well Trained Imperial Troops'] = 1.5, ['Elite Imperial Troops'] = 2}
 local DifficultyRoll = {['No Imperial Troops'] = 3, ['Low Trained Imperial Troops'] = 1, ['Trained Imperial Troops'] = 0.75, ['Well Trained Imperial Troops'] = 0.6, ['Elite Imperial Troops'] = 0.5}

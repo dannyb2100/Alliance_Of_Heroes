@@ -1,4 +1,4 @@
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local CF = import(ModPath..'Modules/Calculate_Formula.lua')
 local FX = import(ModPath..'Modules/Effects.lua')

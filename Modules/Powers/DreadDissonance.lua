@@ -1,4 +1,4 @@
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local CF = import(ModPath..'Modules/Calculate_Formula.lua')
 local FX = import(ModPath..'Modules/Effects.lua')
@@ -153,7 +153,7 @@ function StrikeData(unit) -- Mandatory if this function is called. When DM.SetPr
 	Power = math.ceil(Power * RankLevel)
 	local Radius = math.min(math.ceil(7 * RankLevel), 7)
 	local stunduration = math.max(math.ceil(4 * RankLevel), 2)
-	StrikeData.ProjectileBp = '/Mods/Alliance_Of_Heroes/Modules/Projectiles/CDFCannonMolecularOvercharge01/CDFCannonMolecularOvercharge01_proj.bp'
+	StrikeData.ProjectileBp = '/mods/Alliance_Of_Heroes_Community_Edition/Modules/Projectiles/CDFCannonMolecularOvercharge01/CDFCannonMolecularOvercharge01_proj.bp'
 	-- StrikeData.InitialDamageAmount = Power
 	StrikeData.DamageAmount = Power
 	StrikeData.DamageRadius = Radius

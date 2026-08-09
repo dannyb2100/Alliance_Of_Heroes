@@ -1,9 +1,9 @@
 function Unit_MainUi_Loop_entry()
 	-- Create Unit Ui
 	WaitSeconds(5)
-	import('/mods/Alliance_Of_Heroes/Modules/Unit_MainUi.lua').CreateUnitUi()
+	import('/mods/Alliance_Of_Heroes_Community_Edition/Modules/Unit_MainUi.lua').CreateUnitUi()
 	repeat
-		import('/mods/Alliance_Of_Heroes/Modules/Unit_MainUi.lua').TickShow()
+		import('/mods/Alliance_Of_Heroes_Community_Edition/Modules/Unit_MainUi.lua').TickShow()
 		WaitSeconds(0.1)
 	until (false)
 end

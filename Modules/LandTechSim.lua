@@ -5,7 +5,7 @@
 ------------------------
 
 local Buff = import('/lua/sim/buff.lua')
-local ModPath = '/mods/Alliance_Of_Heroes/'
+local ModPath = '/mods/Alliance_Of_Heroes_Community_Edition/'
 local DM = import(ModPath..'Modules/DataManager.lua')
 local CF = import(ModPath..'Modules/Calculate_Formula.lua')
 local LesserShield = import(ModPath..'Modules/Powers/LesserShield.lua')

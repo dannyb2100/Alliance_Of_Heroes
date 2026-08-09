@@ -7,7 +7,7 @@ TrailEmitterBlueprint {
     BlendMode = 0,
     TextureRepeatRate = .5,
     LODCutoff = 160,
-	RepeatTexture = [[/Mods/Alliance_Of_Heroes/Modules/Projectiles/ADFOverCharge01/trail_red_02.dds]],
-	RampTexture = [[/Mods/Alliance_Of_Heroes/Modules/Projectiles/ADFOverCharge01/ramp_trail_10_Red.dds]],
+	RepeatTexture = [[/mods/Alliance_Of_Heroes_Community_Edition/Modules/Projectiles/ADFOverCharge01/trail_red_02.dds]],
+	RampTexture = [[/mods/Alliance_Of_Heroes_Community_Edition/Modules/Projectiles/ADFOverCharge01/ramp_trail_10_Red.dds]],
 }
 

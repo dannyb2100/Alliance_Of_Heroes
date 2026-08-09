@@ -24,7 +24,7 @@ EmitterBlueprint {
 	MedFidelity = true,
 	HighFidelity = true,
 	Texture = [[/mods/rks_explosions/textures/particles/cloud_smoke_alpha_white_transparent.dds]],
-	RampTexture = [[/mods/alliance_of_heroes/graphics/emitters/ramp_greenblack.dds]],
+	RampTexture = [[/mods/Alliance_Of_Heroes_Community_Edition/graphics/emitters/ramp_greenblack.dds]],
 	XDirectionCurve = {
 		XRange = 100.00,
 		Keys = {

@@ -20,8 +20,8 @@ EmitterBlueprint {
 	InterpolateEmission = true,
 	TextureStripcount = 1.00,
 	SortOrder = 0.00,
-	Texture = [[/Mods/Alliance_Of_Heroes/Graphics/Emitters/3.dds]],
-	RampTexture = [[/mods/Alliance_Of_Heroes//Graphics/Emitters/Ramp_Green.dds]],
+	Texture = [[/mods/Alliance_Of_Heroes_Community_Edition/Graphics/Emitters/3.dds]],
+	RampTexture = [[/mods/Alliance_Of_Heroes_Community_Edition//Graphics/Emitters/Ramp_Green.dds]],
 	XDirectionCurve = {
 		XRange = 50.00,
 		Keys = {
